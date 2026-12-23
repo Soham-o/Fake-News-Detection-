@@ -1,57 +1,42 @@
-# 📰 Fake News Detection (TF-IDF & Logistic Regression)
+# Fake News Detection
 
-A lightweight Machine Learning project to detect fake news articles using Scikit-Learn. This system uses **TF-IDF (Term Frequency-Inverse Document Frequency)** for feature extraction and **Logistic Regression** for classification, offering high accuracy with minimal computational cost.
+A text classifier that separates real from fake news articles, using TF-IDF features and logistic regression.
 
-## 🚀 Project Overview
-Misinformation is a growing problem in the digital age. This project builds a binary classifier to distinguish between:
-* **Real News:** Verified articles from legitimate sources.
-* **Fake News:** Fabricated stories intended to deceive.
+## Results
 
-## 🛠️ Tech Stack
-* **Python 3.x**
-* **Pandas & NumPy:** For efficient data manipulation.
-* **Scikit-Learn:**
-    * `TfidfVectorizer`: Converts text into numerical vectors based on word importance.
-    * `LogisticRegression`: A robust linear model for binary classification.
-    * `Pipeline`: Streamlines the training process.
+On a held-out 20% test set (7,730 articles):
 
-## 📂 Dataset Structure
-The project expects two CSV files in the root directory:
-https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset
+| Class | Precision | Recall | F1 |
+| :--- | :---: | :---: | :---: |
+| Fake | 0.99 | 0.98 | 0.98 |
+| Real | 0.98 | 0.99 | 0.98 |
 
-*Note: The dataset is typically sourced from the ISOT Fake News Dataset or Kaggle.*
+**Accuracy: 98.3%.** Read this alongside the limitations below.
 
-## ⚙️ Installation
+## Approach
 
-1.  **Clone the repository**
-    ```bash
-    [git clone [https://github.com/Soham-o/fake-news-detection.git](https://github.com/Soham-o/fake-news-detection.git)
-    cd fake-news-detection](https://github.com/Soham-o/Fake-News-Detection-.git)
-    ```
+1. **Load** the real and fake article files, label them, and remove duplicate texts so the same article can't be in both train and test.
+2. **Clean** the text. Real articles in this dataset often start with a "(Reuters)" tag, which would give the answer away, so everything up to it is removed.
+3. **Vectorise** with TF-IDF (single words and pairs, 5,000 features).
+4. **Classify** with logistic regression, on a stratified 80/20 split.
 
-2.  **Install Dependencies**
-    You can install the required libraries using pip:
-    ```bash
-    pip install pandas numpy scikit-learn
-    ```
-
-## 🧠 How It Works
-The code follows a clean 4-step pipeline:
-1.  **Data Loading & Cleaning:**
-    * Loads the raw CSV files.
-    * Assigns labels (1 for True, 0 for Fake).
-    * Combines, shuffles, and removes duplicate entries to prevent data leakage.
-2.  **Preprocessing (TF-IDF):**
-    * Converts raw text into a matrix of TF-IDF features.
-    * This statistically measures how important a word is to a document in the corpus.
-3.  **Model Training:**
-    * The processed vectors are fed into a **Logistic Regression** classifier.
-4.  **Evaluation:**
-    * Outputs the accuracy score and a detailed classification report (Precision, Recall, F1-Score).
-
-## 🏃‍♂️ Usage
-
-To run the project, simply execute the python script:
+## Run it
 
 ```bash
-python main.ipynb
+git clone https://github.com/Soham-o/Fake-News-Detection-.git
+cd Fake-News-Detection-
+pip install -r requirements.txt
+```
+
+Download `True.csv` and `Fake.csv` from the [Kaggle dataset](https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset) into this folder, then:
+
+```bash
+jupyter notebook main.ipynb
+```
+
+The last cell lets you paste in an article and classify it.
+
+## Limitations
+
+- The model learns writing style from one dataset. It does not check facts.
+- Expect lower accuracy on other publishers, topics or time periods; that hasn't been measured.
